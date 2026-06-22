@@ -1,15 +1,13 @@
 import Exa from "exa-js";
-import Anthropic from "@anthropic-ai/sdk";
+import { invokeClaudeBedrock } from "../../lib/bedrock";
 import { ORXA } from "../../lib/orxa";
 
 const exa = new Exa(process.env.EXA_API_KEY);
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   try {
-    // ── Step 1: Use Exa to find real, current investor data ──────────────────
     const searchQueries = [
       "seed stage VC fund enterprise AI infrastructure agent observability governance 2024 2025",
       "venture capital investors backing agentic AI developer tools enterprise infrastructure seed",
@@ -19,7 +17,7 @@ export default async function handler(req, res) {
     const exaResults = await Promise.all(
       searchQueries.map((query) =>
         exa.searchAndContents(query, {
-          numResults: 5,
+          numResults: 10,
           useAutoprompt: true,
           type: "neural",
           text: { maxCharacters: 800 },
@@ -27,7 +25,6 @@ export default async function handler(req, res) {
       )
     );
 
-    // Flatten and deduplicate Exa results
     const allResults = exaResults
       .flatMap((r) => r.results)
       .filter((r, i, arr) => arr.findIndex((x) => x.url === r.url) === i)
@@ -37,7 +34,6 @@ export default async function handler(req, res) {
       .map((r) => `SOURCE: ${r.url}\nTITLE: ${r.title}\n${r.text?.slice(0, 600) || ""}`)
       .join("\n\n---\n\n");
 
-    // ── Step 2: Ask Claude to synthesize Exa data into matched investors ─────
     const systemPrompt = `You are an expert startup investor research agent specializing in enterprise AI, infrastructure, and developer tools.
 
 You have been given real web search results from Exa about investors. Use this data to identify the BEST matching investors for the startup profile provided.
@@ -58,7 +54,8 @@ Return ONLY valid JSON, no markdown, no explanation, exactly this format:
   ]
 }
 
-Return 8 investors. Prioritize: seed-stage, enterprise infra focus, developer-led GTM believers, AI/ML tooling investors. Mix of established funds and specialist AI-native funds.`;
+Return AS MANY relevant investors as you can find — do not limit yourself. Include every genuinely relevant match. Prioritize: seed-stage, enterprise infra focus, developer-led GTM believers, AI/ML tooling investors.
+`;
 
     const userMessage = `STARTUP PROFILE:
 Name: ${ORXA.name}
@@ -68,20 +65,20 @@ Stage: ${ORXA.stage}
 Market: ${ORXA.market}
 GTM: ${ORXA.gtm}
 Differentiator: ${ORXA.differentiator}
-Comparable companies they want to be: ${ORXA.comparables.join(", ")}
-Competitors they're beating: ${ORXA.competitors.join(", ")}
+Comparable companies: ${ORXA.comparables.join(", ")}
+Competitors: ${ORXA.competitors.join(", ")}
 Ask: ${ORXA.ask}
 
-REAL WEB DATA FROM EXA (use this to ground your investor recommendations):
+REAL WEB DATA FROM EXA:
 ${exaContext}
 
-Based on the above real data and your knowledge of the VC landscape, identify the 8 best-matched investors for Orxa. Focus on funds that have actually backed enterprise infrastructure, DevOps, observability, or AI developer tooling companies. Return only JSON.`;
+Identify every relevant investor for Orxa — return as many strong matches as possible, do not cap the list. Return only JSON.
+`;
 
-    const completion = await anthropic.messages.create({
-      model: "claude-sonnet-4-6",
-      max_tokens: 2000,
+    const completion = await invokeClaudeBedrock({
       system: systemPrompt,
       messages: [{ role: "user", content: userMessage }],
+      max_tokens: 4000,
     });
 
     const rawText = completion.content
@@ -89,12 +86,10 @@ Based on the above real data and your knowledge of the VC landscape, identify th
       .map((b) => b.text)
       .join("\n");
 
-    // Strip markdown fences if present
     const cleaned = rawText.replace(/```json|```/gi, "").trim();
     const jsonMatch = cleaned.match(/\{[\s\S]*"investors"[\s\S]*\}/);
 
     if (!jsonMatch) {
-      console.error("No JSON found in response:", rawText.slice(0, 500));
       return res.status(500).json({ error: "Failed to parse investor data", raw: rawText.slice(0, 300) });
     }
 

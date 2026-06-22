@@ -1,27 +1,34 @@
-// Orxa startup profile — pre-loaded from pitch deck
 const ORXA = {
   name: "Orxa",
-  tagline: "The Agent Control Plane for the Enterprise",
+  tagline: "Govern. Monitor. Connect. Secure. Every AI agent, everywhere.",
   description:
-    "The nervous system for enterprise AI agents. Orxa connects, governs, and orchestrates every AI agent across the enterprise through the Plexus — an open agentic mesh. 86% of enterprise AI agent pilots never reach production because there's no infrastructure around them. Orxa is that infrastructure.",
+    "The vendor-neutral AI Agent Control Plane. Orxa sits inline — not alongside — to register agents, enforce policy, route intelligently, and audit every action across every cloud and framework. 88% of enterprise agent pilots never reach production at scale. The control layer does not exist. Orxa is that control layer.",
   sector: "AI / ML — Enterprise Agent Infrastructure",
   stage: "Pre-Seed",
   region: "Global",
   traction:
-    "Launching open-source Agent Registry on GitHub. First 10 enterprise pilots in progress. $6.42B invested in agentic AI in 2025.",
-  ask: "Seed round Q4 2026 · targeting 5 enterprise logos",
-  market: "$40B TAM today → $140B by 2030 at 42% CAGR",
+    "Prototype live with two agent integrations. India-based team of 4. OSS registry launching Month 1-3. 3 design partners targeted by Month 4-6.",
+  ask: "$750K Pre-Seed · 12 months · India-based team of 4",
+  market: "$35M+ EU AI Act regulatory risk per violation · 150K agents per Fortune 500 by 2028 · 88% of agent pilots fail to scale",
   products: [
-    { name: "Agent Observability", analogy: "Datadog for agents", phase: "Phase 1" },
-    { name: "Agent Governance", analogy: "Okta for agents", phase: "Phase 2" },
-    { name: "Agent Interoperability", analogy: "MuleSoft for agents", phase: "Phase 3" },
-    { name: "Orxa Mesh Cloud", analogy: "Full Plexus", phase: "Phase 4" },
+    { name: "Agent Registry", analogy: "OSS registry for developer adoption", phase: "Phase 1 — Months 1-3" },
+    { name: "Policy Enforcement", analogy: "Inline governance layer", phase: "Phase 2 — Months 4-6" },
+    { name: "Audit & Compliance", analogy: "EU AI Act proof layer", phase: "Phase 3 — Months 7-9" },
+    { name: "Enterprise Tier", analogy: "HashiCorp/Grafana model", phase: "Phase 4 — Month 12" },
   ],
-  gtm: "Open-source Agent Registry → free hosted tier → enterprise contracts (bottom-up like Datadog/HashiCorp)",
+  gtm: "OSS registry for developer adoption → Enterprise tier for revenue. Buyer: platform engineering + security teams. Same model as HashiCorp and Grafana.",
   differentiator:
-    "Only platform covering all five pillars: Observe, Govern, Connect, Run, Agent-native — across any vendor, any model, any cloud. Cloudflare launched network-layer mesh April 2026; application-layer control plane is unclaimed.",
-  competitors: ["Cloudflare Mesh", "LangGraph/CrewAI", "Datadog", "Microsoft/Salesforce", "Flexera"],
-  comparables: ["Datadog", "HashiCorp", "Confluent", "Temporal", "Grafana", "LangChain", "Weights & Biases"],
+    "Orxa sits inline, not alongside. Cross-cloud policy graph, compliance certification pipeline, and OSS registry network effects. The more agents that register, the more valuable the control layer becomes. Fast-follow builds a dashboard — replacing Orxa means replacing the registry.",
+  regulatoryAngle:
+    "EU AI Act Article 99: €35M max penalty or 7% of global turnover per violation. Regulators are asking for AI governance proof now. Most enterprise legal teams have nothing to show.",
+  competitors: ["Microsoft/Google", "Okta/Astrix (identity-only)", "Kore.ai (conversational only)", "Arthur AI/AgentOps (observe only, no enforcement)"],
+  comparables: ["HashiCorp", "Grafana", "Datadog", "Okta", "Confluent"],
+  milestones: [
+    "Month 1-3: OSS Registry published",
+    "Month 4-6: 3 design partners signed",
+    "Month 7-9: First paid pilot closed",
+    "Month 12: Seed round opened",
+  ],
 };
 
 module.exports = { ORXA };
